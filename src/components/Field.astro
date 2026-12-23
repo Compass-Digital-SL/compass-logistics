@@ -1,0 +1,21 @@
+---
+/** One boxed cell of the enquiry sheet: label, control, error. */
+interface Props {
+  id: string;
+  label: string;
+  span?: number;
+  required?: boolean;
+  hint?: string;
+}
+const { id, label, span = 6, required = false, hint } = Astro.props;
+---
+
+<div class="cell" style={`--span:${span}`}>
+  <label for={`q-${id}`}>
+    {label}
+    {required ? <span class="req" aria-hidden="true">*</span> : <span class="opt">(optional)</span>}
+  </label>
+  <slot />
+  {hint && <p class="hint" id={`q-${id}-hint`}>{hint}</p>}
+  <p class="error" id={`q-${id}-error`}></p>
+</div>

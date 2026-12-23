@@ -1,0 +1,245 @@
+---
+import Photo from './Photo.astro';
+
+const line = 'M8 34H168L198 64H392L422 34H592';
+---
+
+<section class="hero dark">
+  <div class="scene">
+    <picture>
+      <source media="(max-width: 47.9375rem)" srcset="/img/hero-tall-640.webp 640w, /img/hero-tall-1100.webp 1100w" sizes="100vw" />
+      <Photo
+        name="hero"
+        alt="Container terminal seen from above at dusk, its cranes lit orange against dark blue water"
+        sizes="100vw"
+        eager
+      />
+    </picture>
+  </div>
+  <div class="wrap content">
+    <h1>
+      <span>Global <span>logistics.</span></span>
+      <span>Without the <span>guesswork.</span></span>
+    </h1>
+    <div class="row">
+      <div class="pitch">
+        <p class="lead">
+          From freight movement to final delivery, we help businesses move goods efficiently with logistics solutions
+          built around reliability, visibility and control.
+        </p>
+        <div class="actions">
+          <a class="button" href="#quote">Request a freight quote</a>
+          <a class="button button--line" href="#services">Explore our services</a>
+        </div>
+      </div>
+      <figure class="route">
+        <figcaption class="mono">
+          <strong>Illustrative route</strong>
+          <span>Not a live shipment</span>
+        </figcaption>
+        <svg viewBox="0 0 600 98" role="img" aria-label="Example sea route from Colombo to Rotterdam by way of the Suez Canal">
+          <path class="line" d={line}></path>
+          <path class="done" d={line} pathLength="1"></path>
+          <g class="stop"><rect x="1" y="27" width="14" height="14"></rect><rect x="585" y="27" width="14" height="14"></rect></g>
+          <circle class="mid" cx="295" cy="64" r="5"></circle>
+          <path class="marker" d="M-9 -8 9 0-9 8-5 0Z" style={`offset-path:path('${line}')`}></path>
+          <g class="codes">
+            <text x="1" y="16">LKCMB</text>
+            <text x="295" y="46" text-anchor="middle">SUEZ</text>
+            <text x="599" y="16" text-anchor="end">NLRTM</text>
+          </g>
+        </svg>
+        <dl class="mono">
+          <div><dt>From</dt><dd>Colombo</dd></div>
+          <div><dt>Mode</dt><dd>Sea, 40 ft container</dd></div>
+          <div><dt>To</dt><dd>Rotterdam</dd></div>
+        </dl>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    min-height: min(calc(100svh - var(--header)), 62rem);
+    overflow: hidden;
+    background: #04161f;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+  }
+  .scene :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 30%;
+  }
+  .scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(9 20 32 / 0.94) 12%, rgb(9 20 32 / 0.72) 42%, rgb(9 20 32 / 0) 72%);
+  }
+  .content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-block: clamp(9rem, 38svh - 7.5rem, 24rem) clamp(5rem, 11svh, 8rem);
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: var(--h1);
+    line-height: 0.82;
+    letter-spacing: -0.01em;
+    word-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  h1 > span {
+    display: block;
+    white-space: nowrap;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(2rem, 6vw, 6.5rem);
+    align-items: end;
+    margin-top: clamp(1.75rem, 3.5vw, 3rem);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+  .route {
+    color: var(--silver);
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.875rem;
+  }
+  figcaption strong {
+    font-weight: 600;
+    color: var(--orange);
+  }
+  svg {
+    width: 100%;
+    overflow: visible;
+  }
+  .line,
+  .done {
+    fill: none;
+    stroke: rgb(201 209 217 / 0.45);
+    stroke-width: 2;
+  }
+  .done {
+    stroke: var(--orange);
+    stroke-width: 3;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0.36;
+  }
+  .stop rect {
+    fill: var(--midnight-deep);
+    stroke: var(--paper);
+    stroke-width: 2;
+  }
+  .mid {
+    fill: var(--paper);
+  }
+  .marker {
+    fill: var(--orange);
+    stroke: var(--midnight-deep);
+    stroke-width: 2;
+    offset-distance: 64%;
+  }
+  .codes {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-stretch: 87.5%;
+    font-weight: 600;
+    fill: var(--paper);
+  }
+  dl {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+  dl div:nth-child(2) {
+    text-align: center;
+  }
+  dl div:last-child {
+    text-align: right;
+  }
+  dd {
+    margin: 0;
+    color: var(--paper);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .done {
+      animation: draw 4.2s 0.5s var(--ease) backwards;
+    }
+    .marker {
+      animation: sail 4.2s 0.5s var(--ease) backwards;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes sail {
+    from {
+      offset-distance: 0%;
+    }
+  }
+
+  @media (max-width: 61.9375rem) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .route {
+      max-width: 37.5rem;
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .hero {
+      min-height: 0;
+    }
+    .scene {
+      inset: 0 0 auto;
+      height: 34rem;
+    }
+    .scene :global(img) {
+      object-position: 50% 0;
+    }
+    .scene::after {
+      background: linear-gradient(to top, #04161f 4%, rgb(4 22 31 / 0.55) 40%, rgb(4 22 31 / 0) 66%);
+    }
+    .content {
+      padding-block: 15.5rem 6.5rem;
+    }
+    h1 {
+      font-size: clamp(4rem, 20.6vw, 9rem);
+    }
+    h1 span {
+      display: block;
+    }
+    .actions .button {
+      flex: 1 1 100%;
+    }
+    .route {
+      margin-top: 1rem;
+    }
+    .codes {
+      font-size: 19px;
+    }
+  }
+</style>

@@ -1,0 +1,269 @@
+---
+import { routes, type Point } from '../config/routes.ts';
+import { worldLines } from '../data/world-lines.ts';
+import { greatCircle, project, toPath } from '../lib/geo.ts';
+
+const drawn = routes.map((route) => {
+  const points: Point[] = route.via.length
+    ? [route.from.at, ...route.via, route.to.at]
+    : greatCircle(route.from.at, route.to.at);
+  return { ...route, path: toPath(points), unit: route.view[2] / 100 };
+});
+const label = (at: Point, unit: number, side: 'left' | 'right' = 'right') => {
+  const [x, y] = project(at);
+  return { x: x + (side === 'right' ? 2 : -2) * unit, y: y + 0.8 * unit, 'text-anchor': side === 'right' ? 'start' : 'end' };
+};
+---
+
+<section class="section dark" id="network" aria-labelledby="network-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2" id="network-title">Every route is a chain of handovers</h2>
+      <p class="lead">
+        Three examples of how a journey fits together. They are illustrations, not a list of routes Compass Logistics
+        operates.
+      </p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Example routes">
+      {
+        drawn.map(({ id, mode, from, to }, i) => (
+          <button type="button" role="tab" id={`tab-${id}`} aria-controls={`route-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span class="h3">{mode}</span>
+            <span class="mono">{from.name} to {to.name}</span>
+          </button>
+        ))
+      }
+    </div>
+    {
+      drawn.map(({ id, mode, from, to, marks, view, legs, path, unit }, i) => (
+        <div class="panel" role="tabpanel" id={`route-${id}`} aria-labelledby={`tab-${id}`} hidden={i !== 0}>
+          <figure>
+            <svg viewBox={view.join(' ')} style={`--unit:${unit}px`} role="img" aria-label={`Map of an illustrative ${mode.toLowerCase()} route from ${from.name} to ${to.name}`}>
+              {i === 0 ? <path id="world" class="land" d={worldLines} /> : <use href="#world" class="land" />}
+              <path class="route" d={path} pathLength="1" />
+              {marks.map((mark) => {
+                const [x, y] = project(mark.at);
+                return (
+                  <g class="mark">
+                    <circle cx={x} cy={y} r={unit * 0.55} />
+                    <text {...label(mark.at, unit, mark.side)}>{mark.name}</text>
+                  </g>
+                );
+              })}
+              {[from, to].map((end) => {
+                const [x, y] = project(end.at);
+                return (
+                  <g class="end">
+                    <rect x={x - unit} y={y - unit} width={unit * 2} height={unit * 2} />
+                    <text {...label(end.at, unit, end.side)}>{end.code}</text>
+                  </g>
+                );
+              })}
+              <circle class="marker" r={unit * 0.9} style={`offset-path:path('${path}')`} />
+            </svg>
+            <figcaption class="mono">Illustrative route. Not a confirmed service or a live shipment.</figcaption>
+          </figure>
+          <ol>
+            {legs.map(({ stage, detail }, step) => (
+              <li class:list={{ main: step === 2 }}>
+                <strong>{stage}</strong>
+                <span>{detail}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#network [role=tab]')];
+
+  function select(tab: HTMLButtonElement) {
+    for (const each of tabs) {
+      const active = each === tab;
+      each.setAttribute('aria-selected', String(active));
+      each.tabIndex = active ? 0 : -1;
+      document.getElementById(each.getAttribute('aria-controls')!)!.hidden = !active;
+    }
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (event) => {
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      const target = tabs[(next + tabs.length) % tabs.length];
+      select(target);
+      target.focus();
+    });
+  });
+</script>
+
+<style>
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.5rem 3rem;
+    align-items: end;
+  }
+  .head .h2 {
+    max-width: 8em;
+  }
+  .head .lead {
+    color: var(--silver);
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .tabs button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 1.125rem 1.25rem 1rem;
+    border: 0;
+    background: rgb(201 209 217 / 0.1);
+    text-align: left;
+    transition: background-color 0.2s;
+  }
+  .tabs button:hover {
+    background: rgb(201 209 217 / 0.2);
+  }
+  .tabs [aria-selected='true'],
+  .tabs [aria-selected='true']:hover {
+    background: var(--orange);
+    color: var(--midnight);
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 8.6fr) minmax(0, 3.4fr);
+    gap: 2rem clamp(2rem, 4vw, 4.5rem);
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  svg {
+    width: 100%;
+    background: var(--midnight-deep);
+  }
+  .land {
+    fill: none;
+    stroke: var(--slate);
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.6;
+  }
+  use.land {
+    opacity: 1;
+  }
+  .route {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: calc(var(--unit) * 0.45);
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+  }
+  .mark circle {
+    fill: var(--paper);
+  }
+  .end rect {
+    fill: var(--midnight-deep);
+    stroke: var(--paper);
+    stroke-width: calc(var(--unit) * 0.35);
+  }
+  .marker {
+    fill: var(--orange);
+    stroke: var(--midnight-deep);
+    stroke-width: calc(var(--unit) * 0.3);
+    offset-distance: 58%;
+  }
+  text {
+    font-family: var(--mono);
+    font-stretch: 87.5%;
+    font-size: calc(var(--unit) * 1.7);
+    fill: var(--silver);
+    paint-order: stroke;
+    stroke: var(--midnight-deep);
+    stroke-width: calc(var(--unit) * 0.7);
+  }
+  .end text {
+    font-size: calc(var(--unit) * 2.1);
+    font-weight: 700;
+    fill: var(--paper);
+  }
+  figcaption {
+    margin-top: 0.875rem;
+    color: var(--silver);
+  }
+  ol {
+    border-left: 3px solid rgb(201 209 217 / 0.3);
+  }
+  li {
+    position: relative;
+    padding: 0.75rem 0 0.75rem 1.5rem;
+  }
+  li strong,
+  li span {
+    display: block;
+  }
+  li strong {
+    font-size: 1.1875rem;
+    line-height: 1.3;
+  }
+  li span {
+    color: var(--silver);
+  }
+  li.main::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -3px;
+    width: 3px;
+    background: var(--orange);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .route {
+      animation: draw 3.2s var(--ease) backwards;
+    }
+    .marker {
+      animation: go 3.2s var(--ease) backwards;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes go {
+    from {
+      offset-distance: 0%;
+    }
+  }
+
+  @media (max-width: 61.9375rem) {
+    .head,
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tabs button {
+      flex-direction: column;
+      padding: 0.875rem 0.875rem 0.75rem;
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    text {
+      font-size: calc(var(--unit) * 3);
+    }
+    .end text {
+      font-size: calc(var(--unit) * 3.5);
+    }
+    .tabs .mono {
+      font-size: 0.6875rem;
+    }
+  }
+</style>

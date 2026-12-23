@@ -1,0 +1,29 @@
+---
+import images from '../data/images.json';
+
+interface Props {
+  name: string;
+  alt: string;
+  sizes: string;
+  position?: string;
+  eager?: boolean;
+  class?: string;
+}
+const { name, alt, sizes, position, eager = false, class: className } = Astro.props;
+const image = (images as Record<string, { width: number; height: number; widths: number[] }>)[name];
+if (!image) throw new Error(`Photo "${name}" is not listed in src/data/images.json`);
+const url = (width: number) => `/img/${name}-${width}.webp`;
+---
+
+<img
+  class={className}
+  src={url(image.widths[Math.min(1, image.widths.length - 1)])}
+  srcset={image.widths.map((w) => `${url(w)} ${w}w`).join(', ')}
+  sizes={sizes}
+  width={image.width}
+  height={image.height}
+  alt={alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  style={position && `object-position:${position}`}
+/>

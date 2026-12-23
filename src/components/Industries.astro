@@ -1,0 +1,174 @@
+---
+import { industries } from '../config/content.ts';
+import Photo from './Photo.astro';
+---
+
+<section class="section" id="industries" aria-labelledby="industries-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2" id="industries-title">Different cargo, different pressures</h2>
+      <p class="lead">Open a bay to see what we plan around in each industry.</p>
+    </div>
+    <div class="bays">
+      {
+        industries.map(({ name, text, image, alt, position }, i) => (
+          <details name="industry" open={i === 0}>
+            <summary>
+              <Photo name={image} alt={alt} position={position} sizes="(max-width: 991px) 100vw, 55vw" />
+              <h3 class="name">{name}</h3>
+            </summary>
+            <p>{text}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-top: 0;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem 3rem;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+  .head .h2 {
+    max-width: 8em;
+  }
+  .head .lead {
+    max-width: 19em;
+  }
+  /* Seven bays side by side, like containers seen end-on. One opens at a time. */
+  .bays {
+    --height: 36rem;
+    display: flex;
+    gap: 0.5rem;
+    height: var(--height);
+  }
+  details {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--midnight);
+    color: var(--paper);
+    transition: flex-grow 0.6s var(--ease);
+  }
+  details[open] {
+    flex-grow: 7;
+  }
+  summary {
+    --focus: var(--orange);
+    position: absolute;
+    inset: 0;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:focus-visible {
+    z-index: 2;
+    outline-offset: -5px;
+    outline-width: 5px;
+  }
+  summary > :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  summary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(16 29 45 / 0.62);
+    transition: background-color 0.3s;
+  }
+  summary:hover::after {
+    background: rgb(16 29 45 / 0.4);
+  }
+  details[open] summary::after {
+    background: linear-gradient(to top, rgb(16 29 45 / 0.96) 8%, rgb(16 29 45 / 0.62) 34%, transparent 62%);
+  }
+  .name {
+    position: absolute;
+    z-index: 1;
+    bottom: 1.5rem;
+    left: 50%;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(1.75rem, 2.3vw, 2.25rem);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: translateX(-50%) rotate(180deg);
+  }
+  details[open] .name {
+    bottom: 7.5rem;
+    left: 2rem;
+    font-size: var(--h3);
+    font-size: clamp(2.25rem, 3.6vw, 3.75rem);
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  details > p {
+    position: absolute;
+    top: calc(var(--height) - 6.75rem);
+    left: 2rem;
+    width: min(34rem, calc(100% - 4rem));
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] > p,
+    details[open] .name {
+      animation: settle 0.45s 0.15s both;
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 61.9375rem) {
+    .bays {
+      flex-direction: column;
+      height: auto;
+    }
+    details {
+      flex: none;
+      height: 5rem;
+      transition: height 0.5s var(--ease);
+    }
+    details[open] {
+      height: 25rem;
+    }
+    .name {
+      top: 50%;
+      bottom: auto;
+      left: 1.25rem;
+      max-width: calc(100% - 2.5rem);
+      white-space: normal;
+      writing-mode: horizontal-tb;
+      transform: translateY(-50%);
+    }
+    details[open] .name {
+      top: auto;
+      bottom: 8.75rem;
+      left: 1.25rem;
+    }
+    details > p {
+      top: 17rem;
+      left: 1.25rem;
+      width: calc(100% - 2.5rem);
+    }
+  }
+</style>

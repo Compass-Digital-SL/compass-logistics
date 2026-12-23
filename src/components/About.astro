@@ -1,0 +1,95 @@
+---
+import Photo from './Photo.astro';
+---
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="picture">
+    <Photo
+      class="open"
+      name="team"
+      alt="Two port workers in hard hats and orange vests checking a tablet beside stacked containers"
+      sizes="(max-width: 991px) 100vw, 50vw"
+      position="21% 50%"
+    />
+  </div>
+  <div class="copy">
+    <h2 class="h2" id="about-title">Logistics is more than moving cargo</h2>
+    <p class="lead">
+      Compass Logistics is a logistics partner for businesses that import, export, make, stock and sell things. A truck
+      or a vessel does the moving. The work that decides whether it goes well happens around it.
+    </p>
+    <div class="points">
+      <p><strong>Coordination.</strong> Most delays start where one company hands over to another. We plan those points first.</p>
+      <p><strong>Efficient movement.</strong> The right mode is the one that meets your date without paying for speed you do not need.</p>
+      <p><strong>Communication.</strong> If something changes, you should hear about it while there is still time to act.</p>
+      <p><strong>Continuity.</strong> One late load can idle a line or empty a shelf, so we ask what depends on each shipment.</p>
+      <p><strong>Your requirements.</strong> A wholesaler and a workshop need different things. We ask before we propose.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    background: var(--silver);
+  }
+  .picture {
+    position: relative;
+    min-height: 100%;
+  }
+  .picture :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .copy {
+    position: relative;
+    max-width: 62rem;
+    padding: var(--section) var(--gutter) var(--section) clamp(2rem, 5vw, 5.5rem);
+  }
+  /* The headline sits across the edge of the photograph. */
+  .h2 {
+    width: fit-content;
+    max-width: 7.7em;
+    margin-left: clamp(-14rem, -13vw, -5rem);
+    padding: 0.22em 0.3em 0.2em;
+    background: var(--midnight);
+    color: var(--paper);
+  }
+  .lead {
+    margin-top: 2.25rem;
+  }
+  .points {
+    columns: 2;
+    column-gap: 2.75rem;
+    margin-top: 2.25rem;
+  }
+  .points p {
+    margin-bottom: 1.25rem;
+    break-inside: avoid;
+  }
+  @media (max-width: 61.9375rem) {
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .picture {
+      min-height: 0;
+      height: clamp(20rem, 70vw, 34rem);
+    }
+    .copy {
+      padding: 0 var(--gutter) var(--section);
+    }
+    .h2 {
+      margin: -3.5rem 0 0 calc(var(--gutter) * -1);
+      padding-left: var(--gutter);
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .points {
+      columns: 1;
+    }
+  }
+</style>

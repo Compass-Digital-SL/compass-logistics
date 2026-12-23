@@ -1,0 +1,127 @@
+---
+import { steps } from '../config/content.ts';
+---
+
+<section class="section" id="process" aria-labelledby="process-title">
+  <div class="wrap">
+    <h2 class="h2" id="process-title">From first message to final delivery</h2>
+    <ol>
+      {
+        steps.map(({ title, text, from }, i) => (
+          <li>
+            <span class="mono stop">0{i + 1}</span>
+            <h3 class="h3">{title}</h3>
+            <p>{text}</p>
+            <p class="mono from">{from}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .h2 {
+    max-width: 9em;
+  }
+  ol {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(3rem, 6vw, 5.5rem);
+  }
+  /* The route itself: a grey track with an orange line drawn over it. */
+  ol::before,
+  ol::after {
+    content: '';
+    position: absolute;
+    top: 1.375rem;
+    left: 0;
+    width: calc(100% + var(--gutter));
+    height: 4px;
+    background: var(--silver);
+  }
+  ol::after {
+    background: var(--orange);
+    transform-origin: left;
+  }
+  li {
+    position: relative;
+    z-index: 1;
+    padding-right: clamp(1.25rem, 2.5vw, 2.75rem);
+  }
+  .stop {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    background: var(--midnight);
+    color: var(--paper);
+  }
+  .h3 {
+    margin-top: 1.75rem;
+    max-width: 8em;
+  }
+  li p {
+    margin-top: 0.875rem;
+  }
+  .from {
+    color: var(--slate-ink);
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      ol {
+        view-timeline: --route block;
+      }
+      ol::after {
+        animation: extend linear both;
+        animation-timeline: --route;
+        animation-range: entry 40% cover 60%;
+      }
+    }
+  }
+  @keyframes extend {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  @media (max-width: 61.9375rem) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.75rem;
+    }
+    ol::before,
+    ol::after {
+      top: 0;
+      left: 1.375rem;
+      width: 4px;
+      height: 100%;
+      transform-origin: top;
+    }
+    li {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr);
+      column-gap: 1.5rem;
+      padding-right: 0;
+    }
+    .stop {
+      grid-row: 1 / span 3;
+    }
+    .h3 {
+      max-width: none;
+      margin-top: 0.375rem;
+    }
+    li p {
+      grid-column: 2;
+    }
+    @keyframes extend {
+      from {
+        scale: 1 0;
+      }
+    }
+  }
+</style>

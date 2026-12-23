@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found | Compass Logistics" description="This page does not exist." noindex>
+  <section class="lost dark">
+    <div class="wrap">
+      <h1 class="h2">This page went off route</h1>
+      <p class="lead">The address may be mistyped, or the page may have moved.</p>
+      <a class="button" href="/">Go to the home page</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    align-items: center;
+    min-height: 70svh;
+    padding-block: 5rem;
+  }
+  .lead {
+    margin-block: 1.5rem 2rem;
+  }
+</style>

@@ -1,0 +1,194 @@
+---
+import { nav } from '../config/site.ts';
+import Logo from './Logo.astro';
+---
+
+<header class="header dark">
+  <div class="wrap bar">
+    <a href="/" class="home" aria-label="Compass Logistics, home"><Logo /></a>
+    <nav class="links" aria-label="Main">
+      <ul>
+        {nav.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="track" href="/#track">Track shipment</a>
+    <a class="button cta" href="/#quote">Request a quote</a>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="sr-only">Menu</span>
+      <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+        <path class="top" d="M3 9h22"></path>
+        <path class="bottom" d="M3 19h22"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <nav class="menu" id="menu" aria-label="Mobile" hidden>
+    <ul>
+      {nav.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+      <li><a href="/#track">Track a shipment</a></li>
+    </ul>
+    <a class="button" href="/#quote">Request a freight quote</a>
+  </nav>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.toggle')!;
+  const menu = document.querySelector<HTMLElement>('#menu')!;
+  const behind = document.querySelectorAll<HTMLElement>('main, footer');
+
+  function setMenu(open: boolean) {
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    behind.forEach((element) => (element.inert = open));
+  }
+
+  toggle.addEventListener('click', () => setMenu(menu.hidden));
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  matchMedia('(min-width: 68.75rem)').addEventListener('change', (event) => event.matches && setMenu(false));
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    height: var(--header);
+  }
+  .home {
+    margin-right: auto;
+    text-decoration: none;
+  }
+  .links ul {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .links a,
+  .track {
+    display: block;
+    padding: 0.625rem 0.75rem;
+    font-weight: 500;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  .links a:hover,
+  .track:hover {
+    color: var(--orange);
+  }
+  .track {
+    padding-left: 1.75rem;
+    border-left: 1px solid rgb(201 209 217 / 0.3);
+  }
+  .cta {
+    min-height: 2.875rem;
+    padding: 0.5rem clamp(0.75rem, 3vw, 1.125rem);
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+  .toggle {
+    display: none;
+    width: 2.875rem;
+    height: 2.875rem;
+    margin-right: -0.5rem;
+    padding: 0;
+    place-items: center;
+    background: none;
+    border: 0;
+  }
+  .toggle path {
+    stroke: currentColor;
+    stroke-width: 2.5;
+    transform-origin: center;
+    transition: transform 0.25s var(--ease);
+  }
+  .toggle[aria-expanded='true'] .top {
+    transform: translateY(5px) rotate(45deg);
+  }
+  .toggle[aria-expanded='true'] .bottom {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  /* The page as a journey: the marker reaches the right edge at the footer. */
+  .progress {
+    display: none;
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--orange);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block;
+    }
+    .progress span {
+      animation: travel linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .progress {
+      display: none;
+    }
+  }
+  @keyframes travel {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  .menu {
+    position: fixed;
+    inset: var(--header) 0 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 1.5rem var(--gutter) 2rem;
+    overflow-y: auto;
+    background: var(--midnight);
+  }
+  .menu li a {
+    display: block;
+    padding-block: 0.5rem;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.25rem, 7.2svh, 3.5rem);
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .menu li:last-child a {
+    color: var(--orange);
+  }
+
+  @media (max-width: 68.6875rem) {
+    .bar {
+      gap: 0.75rem;
+    }
+    .links,
+    .track {
+      display: none;
+    }
+    .toggle {
+      display: grid;
+    }
+  }
+</style>

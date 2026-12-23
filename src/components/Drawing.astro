@@ -1,0 +1,106 @@
+---
+/** Schematic line drawings for services without a photograph. */
+interface Props {
+  name: 'handover' | 'document' | 'chain';
+}
+const { name } = Astro.props;
+---
+
+<div class="drawing" aria-hidden="true">
+  {
+    name === 'handover' && (
+      <svg viewBox="0 0 480 210">
+        <path class="soft" d="M20 40h70l40 40h80l40 40h80l40 40h90" />
+        <path class="hot" d="M130 80h80l40 40" />
+        {[
+          [20, 40, 'Site'],
+          [130, 80, 'Port'],
+          [250, 120, 'Vessel'],
+          [370, 160, 'Port'],
+          [460, 160, 'Door'],
+        ].map(([x, y, label]) => (
+          <g>
+            <rect x={Number(x) - 7} y={Number(y) - 7} width="14" height="14" />
+            <text x={x} y={Number(y) + 32} text-anchor={label === 'Site' ? 'start' : label === 'Door' ? 'end' : 'middle'} dx={label === 'Site' ? -7 : label === 'Door' ? 7 : 0}>
+              {label}
+            </text>
+          </g>
+        ))}
+      </svg>
+    )
+  }
+  {
+    name === 'document' && (
+      <svg viewBox="0 0 300 210">
+        <path class="soft" d="M40 4h170l46 46v156H40Z" />
+        <path class="soft" d="M210 4v46h46M40 84h216M40 124h216M40 164h216M148 84v80" />
+        <text x="54" y="42">Invoice</text>
+        <text x="54" y="109">HS code</text>
+        <text x="162" y="109">Origin</text>
+        <text x="54" y="149">Quantity</text>
+        <text x="162" y="149">Value</text>
+        <path class="hot" d="M162 187h72" />
+        <text x="54" y="191">Signed</text>
+      </svg>
+    )
+  }
+  {
+    name === 'chain' && (
+      <svg viewBox="0 0 480 210">
+        <path class="soft" d="M30 70h420v90H30Z" />
+        <path class="hot" d="M450 70v90H30V70" />
+        <path class="tip" d="m22 86 8-15 8 15Z" />
+        {[
+          [30, 'Supply'],
+          [170, 'Transport'],
+          [310, 'Store'],
+          [450, 'Deliver'],
+        ].map(([x, label], i) => (
+          <g>
+            {i > 0 && <rect x={Number(x) - 7} y="63" width="14" height="14" />}
+            <text x={x} y="44" text-anchor={i === 0 ? 'start' : i === 3 ? 'end' : 'middle'} dx={i === 0 ? -8 : i === 3 ? 8 : 0}>
+              {label}
+            </text>
+          </g>
+        ))}
+        <text x="240" y="190" text-anchor="middle">
+          Reorder
+        </text>
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  svg {
+    width: 100%;
+    max-height: 13.5rem;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke-width: 2;
+  }
+  .soft {
+    stroke: currentColor;
+    opacity: 0.55;
+  }
+  .hot {
+    stroke: var(--orange);
+    stroke-width: 4;
+  }
+  .tip {
+    fill: var(--orange);
+  }
+  rect {
+    fill: var(--ground);
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  text {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-stretch: 87.5%;
+    fill: currentColor;
+  }
+</style>

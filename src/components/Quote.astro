@@ -1,0 +1,548 @@
+---
+import { services } from '../config/services.ts';
+import Field from './Field.astro';
+
+const live = Boolean(import.meta.env.PUBLIC_QUOTE_ENDPOINT);
+const methods = ['Advise me', 'Sea', 'Air', 'Road', 'Combination'];
+---
+
+<section class="section" id="quote" aria-labelledby="quote-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2" id="quote-title">Let’s move your cargo.</h2>
+      <p class="lead">
+        Request a freight quotation. Fill in what you know: estimates are fine, and leaving the optional boxes empty
+        will not hold up your enquiry.
+      </p>
+    </div>
+    <div class="layout">
+      <form class="sheet" novalidate>
+        <p class="note"><span class="req" aria-hidden="true">*</span> Required</p>
+        <div class="summary-error" role="alert" tabindex="-1" hidden></div>
+
+        <fieldset>
+          <legend class="h3">The shipment</legend>
+          <div class="cells">
+            <Field id="service" label="Service required" span={12} required>
+              <select id="q-service" name="service" required aria-describedby="q-service-error">
+                <option value="">Choose a service</option>
+                {services.map(({ name }) => <option>{name}</option>)}
+                <option>Not sure yet</option>
+              </select>
+            </Field>
+            <Field id="origin" label="Origin" required>
+              <input id="q-origin" name="origin" type="text" placeholder="City and country" required maxlength="120" aria-describedby="q-origin-error" />
+            </Field>
+            <Field id="destination" label="Destination" required>
+              <input id="q-destination" name="destination" type="text" placeholder="City and country" required maxlength="120" aria-describedby="q-destination-error" />
+            </Field>
+            <Field id="cargo" label="Cargo type" span={12} required>
+              <input id="q-cargo" name="cargo" type="text" placeholder="e.g. packaged tea on pallets" required maxlength="200" aria-describedby="q-cargo-error" />
+            </Field>
+            <Field id="weight" label="Estimated weight or volume">
+              <input id="q-weight" name="weight" type="text" placeholder="e.g. 1,200 kg or 14 m³" maxlength="80" aria-describedby="q-weight-error" />
+            </Field>
+            <Field id="date" label="Expected shipping date">
+              <input id="q-date" name="date" type="date" aria-describedby="q-date-error" />
+            </Field>
+            <fieldset class="cell methods" style="--span:12">
+              <legend>Preferred transport method</legend>
+              <div>
+                {
+                  methods.map((method, i) => (
+                    <label>
+                      <input type="radio" name="method" value={method} checked={i === 0} />
+                      <span>{method}</span>
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+            <Field id="notes" label="Additional requirements" span={12}>
+              <textarea id="q-notes" name="notes" rows="3" placeholder="Handling needs, delivery windows, how often you ship" maxlength="2000" aria-describedby="q-notes-error"></textarea>
+            </Field>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend class="h3">Who to reply to</legend>
+          <div class="cells">
+            <Field id="name" label="Full name" required>
+              <input id="q-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="q-name-error" />
+            </Field>
+            <Field id="company" label="Company name" required>
+              <input id="q-company" name="company" type="text" autocomplete="organization" required maxlength="160" aria-describedby="q-company-error" />
+            </Field>
+            <Field id="email" label="Business email" required>
+              <input id="q-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="q-email-error" />
+            </Field>
+            <Field id="phone" label="Phone number" required>
+              <input id="q-phone" name="phone" type="tel" autocomplete="tel" placeholder="Include the country code" required maxlength="40" aria-describedby="q-phone-error" />
+            </Field>
+          </div>
+        </fieldset>
+
+        <div class="trap" aria-hidden="true">
+          <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <div class="send">
+          <p>
+            {
+              live
+                ? 'We use these details only to answer your enquiry.'
+                : 'Demo form: it checks your entries but is not connected to an inbox yet, so nothing leaves your browser.'
+            }
+            {' '}<a href="/privacy">Privacy policy</a>
+          </p>
+          <button class="button button--dark" type="submit">Request a quote</button>
+        </div>
+      </form>
+
+      <aside class="slip dark" aria-label="Your enquiry so far">
+        <div class="lane">
+          <p class="h3" data-out="origin" data-empty="Origin">Origin</p>
+          <svg viewBox="0 0 24 64" width="24" height="64" aria-hidden="true"><path d="M12 0v54M3 46l9 12 9-12"></path></svg>
+          <p class="h3" data-out="destination" data-empty="Destination">Destination</p>
+        </div>
+        <dl>
+          <div><dt>Service</dt><dd data-out="service" data-empty="Not chosen">Not chosen</dd></div>
+          <div><dt>Method</dt><dd data-out="method" data-empty="Advise me">Advise me</dd></div>
+          <div><dt>Cargo</dt><dd data-out="cargo" data-empty="Not described">Not described</dd></div>
+          <div><dt>Size</dt><dd data-out="weight" data-empty="Not given">Not given</dd></div>
+          <div><dt>Date</dt><dd data-out="date" data-empty="Flexible">Flexible</dd></div>
+        </dl>
+        <p class="left mono"></p>
+      </aside>
+
+      <div class="outcome" tabindex="-1" hidden>
+        <h3 class="h3"></h3>
+        <p class="message"></p>
+        <pre class="mono"></pre>
+        <div class="actions">
+          <button class="button button--dark" type="button" data-copy>Copy enquiry</button>
+          <button class="button button--line" type="button" data-edit>Edit enquiry</button>
+          <span class="copied" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { looksAutomated, requiredFields, sendQuote, validateQuote, type Quote } from '../lib/quote.ts';
+
+  const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT || undefined;
+  const opened = Date.now();
+  const root = document.querySelector<HTMLElement>('#quote')!;
+  const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const form = find<HTMLFormElement>('form');
+  const slip = find('.slip');
+  const outcome = find('.outcome');
+  const summary = find('.summary-error');
+  const submit = find<HTMLButtonElement>('[type=submit]');
+  const service = find<HTMLSelectElement>('#q-service');
+  const labels: Record<string, string> = {
+    service: 'Service', origin: 'Origin', destination: 'Destination', cargo: 'Cargo', weight: 'Weight or volume', date: 'Shipping date',
+    method: 'Transport method', notes: 'Requirements', name: 'Name', company: 'Company', email: 'Email', phone: 'Phone',
+  };
+  let tried = false;
+  let busy = false;
+
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  find<HTMLInputElement>('#q-date').min = today;
+
+  function read(): Quote & { website: string } {
+    return Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, String(value).trim()])) as Quote & { website: string };
+  }
+
+  function updateSlip() {
+    const quote = read();
+    slip.querySelectorAll<HTMLElement>('[data-out]').forEach((element) => {
+      const value = quote[element.dataset.out!];
+      element.textContent = value || element.dataset.empty!;
+      element.classList.toggle('filled', Boolean(value));
+    });
+    const left = Object.keys(requiredFields).filter((field) => !quote[field]).length;
+    find('.left').textContent = left ? `${left} required ${left === 1 ? 'box' : 'boxes'} left` : 'Ready to request';
+  }
+
+  function showErrors(errors: Record<string, string>) {
+    for (const field of Object.keys(labels)) {
+      const control = root.querySelector<HTMLElement>(`#q-${field}`);
+      if (!control) continue;
+      find(`#q-${field}-error`).textContent = errors[field] ?? '';
+      if (errors[field]) control.setAttribute('aria-invalid', 'true');
+      else control.removeAttribute('aria-invalid');
+    }
+    const count = Object.keys(errors).length;
+    summary.hidden = count === 0;
+    summary.textContent = count ? `${count} ${count === 1 ? 'box needs' : 'boxes need'} attention.` : '';
+  }
+
+  form.addEventListener('input', () => {
+    updateSlip();
+    if (tried) showErrors(validateQuote(read(), today));
+  });
+
+  /** "Quote this service" links choose the service on the way to the form. */
+  document.querySelectorAll<HTMLElement>('[data-service]').forEach((link) =>
+    link.addEventListener('click', () => {
+      service.value = link.dataset.service!;
+      if (!form.hidden) updateSlip();
+      else edit();
+    }),
+  );
+
+  function show(title: string, message: string, text: string) {
+    find('.outcome h3').textContent = title;
+    find('.message').textContent = message;
+    find('pre').textContent = text;
+    find('.copied').textContent = '';
+    form.hidden = slip.hidden = true;
+    outcome.hidden = false;
+    outcome.focus({ preventScroll: true });
+    outcome.scrollIntoView({ block: 'center' });
+  }
+
+  function edit() {
+    form.hidden = slip.hidden = false;
+    outcome.hidden = true;
+    updateSlip();
+    service.focus();
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (busy) return;
+    tried = true;
+    const { website, ...quote } = read();
+    const errors = validateQuote(quote, today);
+    showErrors(errors);
+    const first = Object.keys(labels).find((field) => errors[field]);
+    if (first) {
+      find(`#q-${first}`).focus();
+      return;
+    }
+
+    const text = Object.entries(labels).filter(([field]) => quote[field]).map(([field, label]) => `${label}: ${quote[field]}`).join('\n');
+    busy = true;
+    submit.setAttribute('aria-disabled', 'true');
+    submit.textContent = 'Sending…';
+    const result = looksAutomated(website, Date.now() - opened) ? 'failed' : await sendQuote(quote, endpoint);
+    busy = false;
+    submit.removeAttribute('aria-disabled');
+    submit.textContent = 'Request a quote';
+
+    if (result === 'sent') {
+      show('Enquiry sent', 'We have your details and will reply by email or phone. Here is a copy for your records.', text);
+    } else if (result === 'not-connected') {
+      show(
+        'Complete, but not sent',
+        'Your enquiry has everything we would need. This demo form is not connected to an inbox yet, so Compass Logistics has not received it. You can copy it to keep.',
+        text,
+      );
+    } else {
+      summary.textContent = 'Your enquiry was not sent. Nothing has been lost: wait a moment, then try again.';
+      summary.hidden = false;
+      summary.focus();
+    }
+  });
+
+  find('[data-edit]').addEventListener('click', edit);
+  find('[data-copy]').addEventListener('click', async () => {
+    const status = find('.copied');
+    try {
+      await navigator.clipboard.writeText(find('pre').textContent!);
+      status.textContent = 'Copied';
+    } catch {
+      getSelection()?.selectAllChildren(find('pre'));
+      status.textContent = 'Text selected. Press Ctrl+C or ⌘C to copy.';
+    }
+  });
+
+  updateSlip();
+</script>
+
+<style is:global>
+  /* The enquiry sheet: boxed cells that share their rules, like an air waybill. */
+  #quote .cell {
+    grid-column: span var(--span);
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 1rem 0.5rem;
+    border-right: 1px solid var(--midnight);
+    border-bottom: 1px solid var(--midnight);
+    background: #fff;
+    transition: background-color 0.2s;
+  }
+  #quote .cell > label,
+  #quote .methods legend {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  #quote .req {
+    color: var(--error);
+    font-weight: 700;
+  }
+  #quote .opt {
+    font-weight: 400;
+    color: var(--slate-ink);
+  }
+  #quote :is(input:not([type='radio']), select, textarea) {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.375rem 0;
+    border: 0;
+    background: transparent;
+    font-size: 1.1875rem;
+    outline: none;
+  }
+  #quote textarea {
+    resize: vertical;
+    line-height: 1.45;
+  }
+  #quote select {
+    appearance: none;
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='m1 1 6 6 6-6' fill='none' stroke='%23101d2d' stroke-width='2'/%3E%3C/svg%3E")
+      right 0.25rem center / 14px no-repeat;
+  }
+  #quote ::placeholder {
+    color: #66727e;
+    opacity: 1;
+  }
+  #quote .cell:focus-within {
+    position: relative;
+    z-index: 1;
+    outline: 3px solid var(--midnight);
+    outline-offset: -1px;
+  }
+  #quote .cell:has([aria-invalid]) {
+    background: #fff1ea;
+    box-shadow: inset 5px 0 0 var(--error);
+  }
+  #quote .cell .error:not(:empty) {
+    padding-bottom: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--error);
+  }
+  @media (max-width: 35.9375rem) {
+    #quote .cell {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<style>
+  .section {
+    background: var(--paper);
+  }
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.5rem 3rem;
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .head .h2 {
+    font-size: clamp(3.75rem, 9.6vw, 10rem);
+    max-width: 5.2em;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 8.4fr) minmax(0, 3.6fr);
+    align-items: start;
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+  .note {
+    margin-bottom: 0.75rem;
+    font-size: 0.9375rem;
+  }
+  .summary-error {
+    margin-bottom: 1.25rem;
+    padding: 0.875rem 1.125rem;
+    background: var(--error);
+    color: #fff;
+    font-weight: 600;
+  }
+  fieldset > .h3 {
+    margin-bottom: 0.875rem;
+  }
+  fieldset + fieldset {
+    margin-top: 2.5rem;
+  }
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    border-top: 1px solid var(--midnight);
+    border-left: 1px solid var(--midnight);
+  }
+  .cells .methods {
+    margin-top: 0;
+    padding-bottom: 1rem;
+  }
+  .methods legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.625rem;
+  }
+  .methods div {
+    clear: both;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .methods label {
+    position: relative;
+  }
+  .methods input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .methods span {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    border: 2px solid var(--silver);
+    font-weight: 600;
+  }
+  .methods input:hover + span {
+    border-color: var(--midnight);
+  }
+  .methods input:checked + span {
+    border-color: var(--midnight);
+    background: var(--midnight);
+    color: var(--paper);
+  }
+  .methods input:focus-visible + span {
+    outline: 3px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .trap {
+    position: absolute;
+    left: -200vw;
+  }
+  .send {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2.5rem;
+    margin-top: 1.5rem;
+  }
+  .send p {
+    max-width: 34em;
+  }
+  .send .button {
+    flex: none;
+    min-width: 14rem;
+    min-height: 4rem;
+    font-size: 1.1875rem;
+  }
+
+  .slip {
+    position: sticky;
+    top: calc(var(--header) + 1.5rem);
+    padding: 2rem 1.75rem 1.5rem;
+  }
+  .lane .h3 {
+    font-size: clamp(2rem, 3vw, 3rem);
+    overflow-wrap: anywhere;
+    color: var(--slate);
+  }
+  .lane .filled {
+    color: var(--paper);
+  }
+  .lane svg {
+    margin-block: 0.75rem;
+  }
+  .lane path {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 3;
+  }
+  .slip dl {
+    margin-top: 1.75rem;
+  }
+  .slip dl > div {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    padding-block: 0.375rem;
+  }
+  .slip dt,
+  .slip dd {
+    color: var(--silver);
+  }
+  .slip dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .slip .filled {
+    color: var(--paper);
+    font-weight: 600;
+  }
+  .left {
+    margin-top: 1.25rem;
+    color: var(--orange);
+  }
+
+  .outcome {
+    grid-column: 1 / -1;
+    padding: clamp(1.75rem, 4vw, 3.5rem);
+    background: var(--silver);
+  }
+  .outcome:focus-visible {
+    outline-offset: -3px;
+  }
+  .outcome .h3 {
+    font-size: clamp(2.5rem, 4.5vw, 4.25rem);
+  }
+  .message {
+    max-width: 42em;
+    margin-top: 0.875rem;
+    font-size: var(--lead);
+  }
+  pre {
+    margin-top: 1.75rem;
+    padding: 1.25rem 1.5rem;
+    background: #fff;
+    font-size: 0.8125rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .outcome .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 61.9375rem) {
+    .head,
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    /* On small screens the sheet is the summary. */
+    .slip {
+      display: none;
+    }
+  }
+  @media (max-width: 47.9375rem) {
+    .send {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>

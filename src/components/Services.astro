@@ -1,0 +1,153 @@
+---
+import { services } from '../config/services.ts';
+import Drawing from './Drawing.astro';
+import Photo from './Photo.astro';
+---
+
+<section class="section" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2" id="services-title">Pick a leg, or hand us the whole route</h2>
+      <p class="lead">
+        Use one service on its own or combine several. We confirm what is available for your cargo and route when we
+        review your enquiry.
+      </p>
+    </div>
+    <ul class="panels">
+      {
+        services.map((service) => (
+          <li class:list={['panel', service.image ? 'photo' : service.tone]} style={`--span:${service.span}`}>
+            {service.image && (
+              <Photo {...service.image} sizes={`(max-width: 719px) 100vw, ${Math.round((service.span / 12) * 100)}vw`} />
+            )}
+            {service.drawing && <Drawing name={service.drawing} />}
+            <div class="plate">
+              <h3 class="h3">{service.name}</h3>
+              <p>{service.summary}</p>
+              <p class="mono bring">Have ready: {service.bring.toLowerCase()}</p>
+              <a href="#quote" data-service={service.name}>
+                Quote this service
+                <span class="sr-only">: {service.name}</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-top: clamp(5rem, 9vw, 8.5rem);
+  }
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 1.5rem 3rem;
+    align-items: end;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  .head .h2 {
+    max-width: 9.5em;
+  }
+  .panels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .panel {
+    --ground: var(--midnight);
+    --focus: var(--orange);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    flex: var(--span) 1 calc(var(--span) / 12 * 100% - 0.5rem);
+    min-height: 34rem;
+    overflow: hidden;
+    color: var(--paper);
+    background: var(--ground);
+  }
+  .graphite {
+    --ground: var(--graphite);
+  }
+  .silver {
+    --ground: var(--silver);
+    --focus: var(--midnight);
+    color: var(--midnight);
+  }
+  .panel > :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+  .panel:hover > :global(img) {
+    transform: scale(1.03);
+  }
+  .panel > :global(.drawing) {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    padding: 2.5rem clamp(1.5rem, 3vw, 2.75rem) 0;
+  }
+  .plate {
+    position: relative;
+    padding: 1.75rem clamp(1.5rem, 2.4vw, 2.25rem) 1.5rem;
+  }
+  .photo .plate {
+    width: min(100%, 27rem);
+    background: var(--midnight);
+  }
+  .plate p {
+    max-width: 32em;
+    margin-top: 0.75rem;
+  }
+  .bring {
+    opacity: 0.85;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.625rem;
+    font-weight: 700;
+    text-decoration: underline 2px var(--orange);
+    text-underline-offset: 0.35em;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: -100vh -100vw 0;
+  }
+  a:focus-visible {
+    outline-offset: 0;
+  }
+
+  @media (max-width: 61.9375rem) {
+    .head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .panel {
+      flex-basis: calc(50% - 0.5rem);
+      min-height: 32rem;
+    }
+  }
+  @media (max-width: 44.9375rem) {
+    .panel {
+      flex-basis: 100%;
+      min-height: 0;
+    }
+    .photo > :global(img) {
+      position: static;
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+    .photo .plate {
+      width: 100%;
+    }
+  }
+</style>

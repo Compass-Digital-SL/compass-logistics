@@ -1,0 +1,154 @@
+{
+  "air": {
+    "width": 1680,
+    "height": 1120,
+    "widths": [
+      640,
+      1120,
+      1680
+    ]
+  },
+  "final": {
+    "width": 2400,
+    "height": 1584,
+    "widths": [
+      800,
+      1600,
+      2400
+    ]
+  },
+  "hero": {
+    "width": 2400,
+    "height": 1500,
+    "widths": [
+      960,
+      1600,
+      2400
+    ]
+  },
+  "hero-tall": {
+    "width": 1100,
+    "height": 1582,
+    "widths": [
+      640,
+      1100
+    ]
+  },
+  "ind-automotive": {
+    "width": 1360,
+    "height": 906,
+    "widths": [
+      480,
+      960,
+      1360
+    ]
+  },
+  "ind-construction": {
+    "width": 1360,
+    "height": 1020,
+    "widths": [
+      480,
+      960,
+      1360
+    ]
+  },
+  "ind-ecommerce": {
+    "width": 1360,
+    "height": 907,
+    "widths": [
+      480,
+      960,
+      1360
+    ]
+  },
+  "ind-food": {
+    "width": 1360,
+    "height": 1020,
+    "widths": [
+      480,
+      960,
+      1360
+    ]
+  },
+  "ind-import": {
+    "width": 1360,
+    "height": 1020,
+    "widths": [
+      480,
+      960,
+      1360
+    ]
+  },
+  "ind-manufacturing": {
+    "width": 1360,
+    "height": 906,
+    "widths": [
+      480,
+      960,
+      1360
+    ]
+  },
+  "ind-retail": {
+    "width": 1360,
+    "height": 1020,
+    "widths": [
+      480,
+      960,
+      1360
+    ]
+  },
+  "lastmile": {
+    "width": 1680,
+    "height": 945,
+    "widths": [
+      640,
+      1120,
+      1680
+    ]
+  },
+  "road": {
+    "width": 1680,
+    "height": 1120,
+    "widths": [
+      640,
+      1120,
+      1680
+    ]
+  },
+  "sea": {
+    "width": 1680,
+    "height": 1120,
+    "widths": [
+      640,
+      1120,
+      1680
+    ]
+  },
+  "team": {
+    "width": 1680,
+    "height": 1120,
+    "widths": [
+      640,
+      1120,
+      1680
+    ]
+  },
+  "warehouse": {
+    "width": 1680,
+    "height": 1228,
+    "widths": [
+      640,
+      1120,
+      1680
+    ]
+  },
+  "yard": {
+    "width": 2400,
+    "height": 1277,
+    "widths": [
+      800,
+      1600,
+      2400
+    ]
+  }
+}

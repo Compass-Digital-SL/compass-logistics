@@ -1,0 +1,156 @@
+---
+import { services } from '../config/services.ts';
+import { nav, site } from '../config/site.ts';
+import Logo from './Logo.astro';
+
+const { email, phone, address, hours } = site.contact;
+const contact = [
+  { label: 'Email', value: email, href: email && `mailto:${email}` },
+  { label: 'Phone', value: phone, href: phone && `tel:${phone.replace(/[^\d+]/g, '')}` },
+  { label: 'Office', value: address },
+  { label: 'Hours', value: hours },
+];
+const pending = contact.some(({ value }) => !value);
+---
+
+<footer class="dark">
+  <div class="wrap grid">
+    <div class="brand">
+      <Logo />
+      <p class="tag h3">{site.tagline}</p>
+      <p>Moving goods. Connecting businesses. Keeping your supply chain moving with confidence.</p>
+    </div>
+    <nav aria-label="Services">
+      <h2>Services</h2>
+      <ul>
+        {services.map(({ name }) => <li><a href="/#services">{name}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-label="Company">
+      <h2>Company</h2>
+      <ul>
+        {nav.slice(1).map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+        <li><a href="/#track">Track a shipment</a></li>
+        <li><a href="/#quote">Request a quote</a></li>
+      </ul>
+    </nav>
+    <div id="contact" class="contact">
+      <h2>Contact</h2>
+      <dl>
+        {
+          contact.map(({ label, value, href }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd class:list={{ pending: !value }}>
+                {value ? href ? <a href={href}>{value}</a> : value : 'To be confirmed'}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+      {pending && <p>Direct contact details are being confirmed. Until then, start with the <a href="/#quote">quote form</a>.</p>}
+      {
+        site.social.length > 0 && (
+          <ul class="social">
+            {site.social.map(({ label, href }) => <li><a href={href} rel="noopener">{label}</a></li>)}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+  <div class="wrap base">
+    <p>© {new Date().getFullYear()} {site.name}</p>
+    <ul>
+      <li><a href="/privacy">Privacy policy</a></li>
+      <li><a href="/terms">Terms and conditions</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr);
+    gap: 3rem clamp(1.5rem, 3vw, 3.5rem);
+    padding-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+  .brand p {
+    max-width: 24em;
+    margin-top: 1rem;
+    color: var(--silver);
+  }
+  .brand .tag {
+    margin-top: 2rem;
+    color: var(--paper);
+  }
+  h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1.0625rem;
+  }
+  li a {
+    display: inline-block;
+    padding-block: 0.3125rem;
+    color: var(--silver);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--orange);
+  }
+  li a:hover {
+    text-decoration: underline;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    padding-block: 0.3125rem;
+  }
+  dt {
+    color: var(--silver);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .contact p {
+    margin-top: 1rem;
+    color: var(--silver);
+  }
+  .contact:target {
+    outline: 2px solid var(--orange);
+    outline-offset: 1rem;
+  }
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin-top: 0.75rem;
+  }
+  .base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-bottom: 2rem;
+    color: var(--silver);
+  }
+  .base ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+  @media (max-width: 61.9375rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 35.9375rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+    }
+    li a {
+      padding-block: 0.5625rem;
+    }
+  }
+</style>

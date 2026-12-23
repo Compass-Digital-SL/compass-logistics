@@ -1,0 +1,104 @@
+---
+import { differentiators } from '../config/content.ts';
+import Photo from './Photo.astro';
+
+const [lead, ...rest] = differentiators;
+---
+
+<section class="why dark" aria-labelledby="why-title">
+  <div class="view">
+    <Photo name="yard" alt="Rows of stacked containers in a port yard at night, lit orange between the cranes" sizes="100vw" position="50% 70%" />
+    <div class="wrap">
+      <h2 class="h2" id="why-title">Control is knowing who has your cargo, and what happens next</h2>
+    </div>
+  </div>
+  <div class="wrap points">
+    <div class="first">
+      <h3 class="h3">{lead.title}</h3>
+      <p class="lead">{lead.text}</p>
+    </div>
+    <ul>
+      {
+        rest.map(({ title, text }) => (
+          <li>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .why {
+    background: var(--graphite);
+  }
+  .view {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(88svh, 50rem);
+    overflow: hidden;
+  }
+  .view > :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .view::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--graphite) 2%, rgb(37 44 51 / 0.72) 40%, rgb(37 44 51 / 0.1) 85%);
+  }
+  .view .wrap {
+    position: relative;
+    z-index: 1;
+    padding-top: 12rem;
+  }
+  .view .h2 {
+    max-width: 10.5em;
+  }
+  .points {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 3rem clamp(2.5rem, 7vw, 7.5rem);
+    padding-block: clamp(2.5rem, 4vw, 4rem) var(--section);
+  }
+  .first .h3 {
+    color: var(--orange);
+  }
+  .first .lead {
+    margin-top: 1rem;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.75rem 2.25rem;
+  }
+  li h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+  li p {
+    margin-top: 0.5rem;
+    color: var(--silver);
+  }
+  @media (max-width: 61.9375rem) {
+    .points {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 35.9375rem) {
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+    }
+  }
+</style>
